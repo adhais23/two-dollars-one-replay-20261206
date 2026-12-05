@@ -388,6 +388,10 @@ def main():
         if kind == "hello":
             bot = Bot(msg)
         elif kind == "batch":
+            if bot is None:
+                # No hello yet: without capital or caps there is nothing
+                # this batch can decide, so skip it instead of crashing.
+                continue
             bot.apply_batch(msg)
             bot.batches += 1
             orders = bot.decide(msg)
@@ -398,6 +402,10 @@ def main():
             out.write(reply + "\n")
             out.flush()
         elif kind == "done":
+            if bot is None:
+                # No hello arrived, so there is no run to summarise.
+                print("error: done arrived before hello", file=sys.stderr)
+                return 1
             bot.cash = int(msg["account"]["cash_lamports"])
             open_positions = len([
                 p for p in msg["account"]["positions"]
